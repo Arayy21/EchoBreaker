@@ -129,8 +129,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 626375579}
-  - component: {fileID: 626375581}
-  - component: {fileID: 626375580}
   m_Layer: 0
   m_Name: GroundCheck
   m_TagString: Untagged
@@ -147,58 +145,12 @@ Transform:
   m_GameObject: {fileID: 626375578}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.176, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1412404147}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &626375580
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 626375578}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fbdbf5d008b9dc489ffd8563044a8dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 6
-  jumpForce: 12
-  groundCheck: {fileID: 0}
-  groundRadius: 0.15
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 64
---- !u!50 &626375581
-Rigidbody2D:
-  serializedVersion: 4
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 626375578}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDrag: 0
-  m_AngularDrag: 0.05
-  m_GravityScale: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
 --- !u!1 &1412404145
 GameObject:
   m_ObjectHideFlags: 0
@@ -211,7 +163,6 @@ GameObject:
   - component: {fileID: 1412404146}
   - component: {fileID: 1412404150}
   - component: {fileID: 1412404149}
-  - component: {fileID: 1412404148}
   - component: {fileID: 1412404151}
   - component: {fileID: 1412404152}
   m_Layer: 0
@@ -289,25 +240,6 @@ Transform:
   - {fileID: 626375579}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1412404148
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1412404145}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fbdbf5d008b9dc489ffd8563044a8dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 10
-  jumpForce: 12
-  groundCheck: {fileID: 626375579}
-  groundRadius: 0.15
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 0
 --- !u!70 &1412404149
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -342,8 +274,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.0063357875, y: 0.038998567}
-  m_Size: {x: 0.35648414, y: 0.4850821}
+  m_Offset: {x: 0.0063357875, y: 0.042608682}
+  m_Size: {x: 0.35648414, y: 0.44176066}
   m_Direction: 0
 --- !u!50 &1412404150
 Rigidbody2D:
@@ -411,10 +343,10 @@ MonoBehaviour:
   spriteRenderer: {fileID: 1412404146}
   _animator: {fileID: 1412404151}
   groundCheck: {fileID: 0}
-  groundRadius: 0.15
+  groundRadius: 0.5
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
   clampToScreen: 1
   spriteFacesRight: 1
 --- !u!1 &1495908965
@@ -542,8 +474,8 @@ Transform:
   m_GameObject: {fileID: 1495908965}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.1458, y: -8.67, z: 0}
-  m_LocalScale: {x: 51.65196, y: 2.5280285, z: 1}
+  m_LocalPosition: {x: -0.1458, y: -8.6023, z: 0}
+  m_LocalScale: {x: 51.65196, y: 2.6635306, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
