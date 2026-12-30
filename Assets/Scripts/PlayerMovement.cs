@@ -3,9 +3,14 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Gerak")]
+    [Header("Gerak & Lompat")]
     [SerializeField] private float speed = 5f;
-    [SerializeField] private float jumpForce = 12f;
+    [SerializeField] private float jumpForce = 20f;
+    [SerializeField] private int maxJumps = 4;
+    [SerializeField] private float airJumpMultiplier = 1.15f;
+    [SerializeField] private bool unlimitedAirJumps = false;
+    [SerializeField] private float fallGravityMultiplier = 1.2f;
+    [SerializeField] private float maxFallSpeed = -25f;
 
     [Header("Komponen (otomatis jika kosong)")]
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -25,6 +30,8 @@ public class PlayerMovement : MonoBehaviour
     private Camera cam;
     private float input;
     private bool isGrounded;
+    private int jumpsRemaining;
+    private float baseGravity;
     private float playerHalfWidth;
     private bool hasIsRunning;
     private bool hasIsGrounded;
@@ -32,6 +39,8 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        baseGravity = rb.gravityScale;
+        jumpsRemaining = Mathf.Max(1, maxJumps);
 
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -78,11 +87,36 @@ public class PlayerMovement : MonoBehaviour
     {
         input = Input.GetAxis("Horizontal");
 
-        isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position, groundRadius, groundLayer);
+        bool groundedNow = groundCheck != null &&
+                           Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
 
-        if (Input.GetButtonDown("Jump") && isGrounded)
-            rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+        if (groundedNow && !isGrounded && rb.velocity.y <= 0.1f)
+        {
+            jumpsRemaining = Mathf.Max(1, maxJumps);
+        }
+        else if (groundedNow && rb.velocity.y <= 0.01f && jumpsRemaining == 0)
+        {
+            jumpsRemaining = Mathf.Max(1, maxJumps);
+        }
+
+        isGrounded = groundedNow;
+
+        if (Input.GetButtonDown("Jump"))
+        {
+            if (unlimitedAirJumps || jumpsRemaining > 0)
+            {
+                bool isAirJump = !isGrounded || jumpsRemaining < maxJumps;
+                float force = isAirJump ? jumpForce * airJumpMultiplier : jumpForce;
+
+                rb.velocity = new Vector2(rb.velocity.x, 0f);
+                rb.AddForce(Vector2.up * force, ForceMode2D.Impulse);
+
+                if (!unlimitedAirJumps)
+                    jumpsRemaining--;
+
+                Debug.Log($"Jump! sisa={jumpsRemaining} / max={maxJumps}");
+            }
+        }
 
         FlipCharacter();
         UpdateAnimator();
@@ -90,18 +124,26 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        rb.velocity = new Vector2(input * speed, rb.velocity.y);
+        float vy = rb.velocity.y;
+        if (vy < 0f)
+        {
+            rb.gravityScale = baseGravity * fallGravityMultiplier;
+            if (vy < maxFallSpeed) vy = maxFallSpeed;
+        }
+        else
+        {
+            rb.gravityScale = baseGravity;
+        }
+
+        rb.velocity = new Vector2(input * speed, vy);
     }
 
     private void LateUpdate()
     {
-        // Berjalan setelah Animator, jadi Flip X tidak bisa menimpa Scale
         if (spriteRenderer != null) spriteRenderer.flipX = false;
-
         ClampMovement();
     }
 
-    // Membalik karakter lewat Scale X (ikut membalik semua anak objek)
     private void FlipCharacter()
     {
         if (Mathf.Abs(input) < 0.01f) return;
@@ -144,7 +186,7 @@ public class PlayerMovement : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         if (groundCheck == null) return;
-        Gizmos.color = Color.green;
+        Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(groundCheck.position, groundRadius);
     }
 }
