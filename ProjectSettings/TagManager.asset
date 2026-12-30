@@ -7,6 +7,8 @@ TagManager:
   - Bullet
   - PierceBullet
   - ArcBullet
+  - Enemy
+  - Ground
   layers:
   - Default
   - TransparentFX

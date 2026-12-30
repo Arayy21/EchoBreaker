@@ -165,3 +165,4 @@ MonoBehaviour:
   speed: 25
   lifeTime: 4
   damage: 20
+  damage: 1
