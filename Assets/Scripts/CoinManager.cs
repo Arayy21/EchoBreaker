@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,6 +33,7 @@ public class CoinManager : MonoBehaviour
 
         totalCoins += amount;
         UpdateCoinUI();
+        Debug.Log("Koin terkumpul: " + totalCoins);
     }
 
     public bool SpendCoins(int amount)

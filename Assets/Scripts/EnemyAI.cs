@@ -8,8 +8,15 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float patrolDistance = 5f;
     [SerializeField] private float detectRange = 8f;
 
+    [Header("Pengaturan Tembak")]
+    [SerializeField] private GameObject enemyBulletPrefab;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private float shootRange = 7f;
+    [SerializeField] private float fireCooldown = 1.5f;
+    private float nextFireTime = 0f;
+
     private Vector2 startPos;
-    private bool movingRight = false; // Default menghadap kiri ke arah Kaeleen
+    private bool movingRight = false;
     private Transform player;
     private Rigidbody2D rb;
     private Animator anim;
@@ -30,7 +37,20 @@ public class EnemyAI : MonoBehaviour
     {
         float distanceToPlayer = player != null ? Vector2.Distance(transform.position, player.position) : Mathf.Infinity;
 
-        if (distanceToPlayer <= detectRange)
+        if (distanceToPlayer <= shootRange && player != null)
+        {
+            // Berhenti untuk membidik dan menembak
+            rb.velocity = new Vector2(0, rb.velocity.y);
+            float dir = player.position.x > transform.position.x ? 1f : -1f;
+            Flip(dir);
+
+            if (Time.time >= nextFireTime)
+            {
+                Shoot(dir);
+                nextFireTime = Time.time + fireCooldown;
+            }
+        }
+        else if (distanceToPlayer <= detectRange)
         {
             ChasePlayer();
         }
@@ -64,9 +84,17 @@ public class EnemyAI : MonoBehaviour
         Flip(dir);
     }
 
+    private void Shoot(float dir)
+    {
+        if (enemyBulletPrefab == null || firePoint == null) return;
+
+        // Jika menghadap kiri, putar peluru 180 derajat agar meluncur ke kiri
+        Quaternion bulletRot = dir > 0 ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
+        Instantiate(enemyBulletPrefab, firePoint.position, bulletRot);
+    }
+
     private void Flip(float dir)
     {
-        // Sprite asli Craftpix menghadap kanan, sehingga ke kiri memakai skala negatif
         float scaleX = dir > 0 ? initialScaleX : -initialScaleX;
         transform.localScale = new Vector3(scaleX, transform.localScale.y, transform.localScale.z);
     }
