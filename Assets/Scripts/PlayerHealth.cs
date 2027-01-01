@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,6 +23,24 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private Slider healthSlider;
     [SerializeField] private GameObject gameOverPanel;
 
+    // ---- [Zona 5] Kait tambahan; Zone 1 & Zone 3 tidak terpengaruh ----
+    // Jika OnDied punya pendengar (Zone5Manager), Game Over ditangani pendengar itu.
+    public event Action<int, int> OnHealthChanged;   // (HP sekarang, HP maksimum)
+    public event Action OnDied;
+    public event Action OnDamageAvoided;             // serangan dihindari saat i-frame Dodge
+
+    public int CurrentHealth { get { return currentHealth; } }
+    public int MaxHealth { get { return maxHealth; } }
+    public bool IsDead { get; private set; }
+
+    private float invulnerableUntil;
+    private float lastAvoidTime = -10f;
+
+    private void Awake()
+    {
+        currentHealth = maxHealth;
+    }
+
     private void Start()
     {
         Time.timeScale = 1f;
@@ -43,10 +62,25 @@ public class PlayerHealth : MonoBehaviour
         {
             gameOverPanel.SetActive(false);
         }
+
+        NotifyHealthChanged();
     }
 
     public void TakeDamage(int damage)
     {
+        if (IsDead) return;
+
+        // [Zona 5] Kebal sementara (Dodge): serangan dihindari
+        if (Time.time < invulnerableUntil)
+        {
+            if (OnDamageAvoided != null && Time.time - lastAvoidTime > 0.35f)
+            {
+                lastAvoidTime = Time.time;
+                OnDamageAvoided();
+            }
+            return;
+        }
+
         if (Time.time < lastHitTime + invulnerabilityDuration) return;
 
         lastHitTime = Time.time;
@@ -56,6 +90,8 @@ public class PlayerHealth : MonoBehaviour
         {
             healthSlider.value = currentHealth;
         }
+
+        NotifyHealthChanged();
 
         // Jalankan efek kedip hurt
         if (spriteRenderer != null)
@@ -85,8 +121,52 @@ public class PlayerHealth : MonoBehaviour
         spriteRenderer.color = originalColor;
     }
 
+    // [Zona 5] Dipakai Dodge: kebal selama 'seconds' detik
+    public void GrantInvulnerability(float seconds)
+    {
+        invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+    }
+
+    // [Zona 5] Dipakai checkpoint / pickup
+    public void Heal(int amount)
+    {
+        if (IsDead || amount <= 0) return;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+        if (healthSlider != null) healthSlider.value = currentHealth;
+        NotifyHealthChanged();
+    }
+
+    // [Zona 5] Dipakai Zone5Manager untuk menyesuaikan / memulihkan HP
+    public void SetMaxHealth(int value, bool refill)
+    {
+        maxHealth = Mathf.Max(1, value);
+        currentHealth = refill ? maxHealth : Mathf.Min(currentHealth, maxHealth);
+
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = maxHealth;
+            healthSlider.value = currentHealth;
+        }
+        NotifyHealthChanged();
+    }
+
+    private void NotifyHealthChanged()
+    {
+        if (OnHealthChanged != null) OnHealthChanged(currentHealth, maxHealth);
+    }
+
     private void Die()
     {
+        IsDead = true;
+
+        // [Zona 5] Pendengar (Zone5Manager) yang mengatur Game Over / ulang dari checkpoint
+        if (OnDied != null)
+        {
+            OnDied();
+            return;
+        }
+
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true);
@@ -109,4 +189,4 @@ public class PlayerHealth : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
     }
-}
+}

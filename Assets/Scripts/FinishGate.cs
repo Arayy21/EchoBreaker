@@ -6,6 +6,12 @@ public class FinishGate : MonoBehaviour
     [Header("Panel UI Stage Clear")]
     [SerializeField] private GameObject stageClearPanel;
 
+    [Header("Zona Berikutnya (opsional)")]
+    [Tooltip("Kosong = otomatis memakai urutan ZoneRoute (Zone1 -> Zone3 -> Zone5 ...)")]
+    [SerializeField] private string nextSceneName = "";
+    [Tooltip("Jika tidak ada panel Stage Clear, langsung pindah ke zona berikutnya")]
+    [SerializeField] private bool autoLoadNextWhenNoPanel = true;
+
     [Header("Kunci Portal (Wajib Kalahkan Semua Musuh)")]
     [SerializeField] private bool requireAllEnemiesDefeated = true;
     [SerializeField] private string enemyTag = "Enemy";
@@ -69,6 +75,14 @@ public class FinishGate : MonoBehaviour
         if (collision.CompareTag("Player"))
         {
             hasTriggered = true;
+            ZoneRoute.MarkCleared(SceneManager.GetActiveScene().name);
+
+            // Tanpa panel (mis. Zone 3 yang belum punya UI): langsung lanjut ke misi berikutnya
+            if (stageClearPanel == null && autoLoadNextWhenNoPanel && !string.IsNullOrEmpty(ResolveNextScene()))
+            {
+                GoToNextZone();
+                return;
+            }
 
             if (stageClearPanel != null)
             {
@@ -77,6 +91,27 @@ public class FinishGate : MonoBehaviour
 
             Time.timeScale = 0f; // Pause game saat layar Stage Clear muncul
         }
+    }
+
+    private string ResolveNextScene()
+    {
+        if (!string.IsNullOrEmpty(nextSceneName)) return nextSceneName;
+        return ZoneRoute.NextOf(SceneManager.GetActiveScene().name);
+    }
+
+    // Bisa dipasang ke tombol "Lanjut" pada panel Stage Clear
+    public void GoToNextZone()
+    {
+        Time.timeScale = 1f;
+
+        string next = ResolveNextScene();
+        if (string.IsNullOrEmpty(next))
+        {
+            SceneManager.LoadScene("MainMenu");
+            return;
+        }
+
+        SceneManager.LoadScene(next);
     }
 
     public void PlayAgain()
@@ -90,4 +125,4 @@ public class FinishGate : MonoBehaviour
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
     }
-}
+}

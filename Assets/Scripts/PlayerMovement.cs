@@ -36,6 +36,9 @@ public class PlayerMovement : MonoBehaviour
     private bool hasIsRunning;
     private bool hasIsGrounded;
 
+    // [Zona 5] Dipakai PlayerDodge: saat true, input gerak/lompat diabaikan dan kecepatan tidak ditimpa
+    public bool MovementLocked { get; set; }
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -85,6 +88,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (MovementLocked) return;
+
         input = Input.GetAxis("Horizontal");
 
         bool groundedNow = groundCheck != null &&
@@ -124,6 +129,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (MovementLocked) return;
+
         float vy = rb.velocity.y;
         if (vy < 0f)
         {
@@ -189,4 +196,4 @@ public class PlayerMovement : MonoBehaviour
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(groundCheck.position, groundRadius);
     }
-}
+}

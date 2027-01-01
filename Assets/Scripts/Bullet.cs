@@ -61,6 +61,15 @@ public class Bullet : MonoBehaviour
             return;
         }
 
+        // [Zona 5] Bagian bos Zona 5 (dan objek lain) yang memakai IDamageable
+        IDamageable damageable = collision.GetComponentInParent<IDamageable>();
+        if (damageable != null)
+        {
+            damageable.TakeDamage(damage);
+            Destroy(gameObject);
+            return;
+        }
+
         EnemyHealth enemy = collision.GetComponentInParent<EnemyHealth>();
         if (enemy != null)
         {
@@ -69,4 +78,4 @@ public class Bullet : MonoBehaviour
 
         Destroy(gameObject);
     }
-}
+}
